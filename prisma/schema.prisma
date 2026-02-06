@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  admin
+  editor
+  viewer
+}
+
+enum VideoStatus {
+  pending
+  processing
+  ready
+  failed
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      Role     @default(viewer)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Video {
+  id           String      @id @default(uuid())
+  title        String
+  originalPath String
+  proxyPath    String?
+  thumbPath    String?
+  duration     Float?
+  resolution   String?
+  codec        String?
+  size         Int?
+  status       VideoStatus @default(pending)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  versions     Version[]
+  tags         VideoTag[]
+  storyboard   Storyboard?
+}
+
+model Version {
+  id        String   @id @default(uuid())
+  videoId   String
+  path      String
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+}
+
+model Tag {
+  id        String     @id @default(uuid())
+  name      String     @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  videos    VideoTag[]
+}
+
+model VideoTag {
+  videoId String
+  tagId   String
+  video   Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  tag     Tag   @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([videoId, tagId])
+}
+
+model Storyboard {
+  id         String   @id @default(uuid())
+  videoId    String   @unique
+  path       String
+  frameCount Int
+  method     String
+  interval   Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  video      Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+}

@@ -1,0 +1,17 @@
+{
+  "name": "mam-node-worker",
+  "version": "1.0.0",
+  "description": "MAM Node Worker",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "bullmq": "^5.8.0",
+    "dotenv": "^16.4.5",
+    "ioredis": "^5.4.1",
+    "pino": "^9.3.2"
+  }
+}
